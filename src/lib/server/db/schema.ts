@@ -1,4 +1,5 @@
 import { integer, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm/relations';
 
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),
@@ -46,3 +47,13 @@ export type User = typeof user.$inferSelect;
 export type Board = typeof board.$inferSelect;
 export type Epic = typeof epic.$inferSelect;
 export type Task = typeof task.$inferSelect;
+
+export const epicRelations = relations(epic, ({ many }) => ({
+	tasks: many(task)
+}));
+export const taskRelations = relations(task, ({ one }) => ({
+	epic: one(epic, {
+		fields: [task.epicId],
+		references: [epic.id]
+	})
+}));
